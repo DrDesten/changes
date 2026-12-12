@@ -172,11 +172,21 @@ export default class Changes {
 
     /** Run listeners for provided files @param {string[]} candidates relative file paths */
     async applyPartial( candidates ) {
-        const elements = candidates.filter( file => this.selector.test( file ) ).map( file => ( { path: path.join( this.directory, file ), relative: file } ) )
-        const files = elements.filter( file => fs.existsSync( file.path ) && fs.statSync( file.path ).isFile() )
+        const elements = candidates
+            .filter( file => 
+                this.selector.test( file ) &&
+                fs.existsSync( path.join( this.directory, file ) ) &&
+                fs.statSync( path.join( this.directory, file ) ).isFile()
+            )
+        const files = elements
+            .map( file => ( { 
+                path: path.join( this.directory, file ), 
+                relative: file,
+                stat: fs.statSync( path.join( this.directory, file ) )
+            } ) )
         if ( files.length === 0 ) return
 
-        await this.dispatchChanges( files )
+        await this.dispatchChanges( files, [], [] )
         await this.updateCachePartial( files )
     }
 
